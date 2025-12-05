@@ -16,6 +16,7 @@ public class OrderWriter {
 
     public void writeOrders(List<Order> orders, String outputFile) {
         try (var fileWriter = new FileWriter(outputFile)) {
+            fileWriter.write("Order Id,Customer Id,OrderItem name,OrderItem pieces,OrderItem price,Timestamp (dd/MM/yyyy HH:mm),Total price of order \n");
             fileWriter.write(addOrders(orders));
         } catch (IOException e) {
             throw new RuntimeException("IOException happened while writing order file: " + outputFile, e);

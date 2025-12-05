@@ -1,34 +1,97 @@
 package com.epam.training.food.service;
 
+import com.epam.training.food.data.DataStore;
 import com.epam.training.food.data.FileDataStore;
-import com.epam.training.food.domain.Credentials;
-import com.epam.training.food.domain.Customer;
-import com.epam.training.food.domain.Food;
-import com.epam.training.food.domain.Order;
+import com.epam.training.food.domain.*;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class DefaultFoodDeliveryService implements FoodDeliveryService {
-    public DefaultFoodDeliveryService(FileDataStore fileDataStore) {
+    private final DataStore dataStore;
+
+    public DefaultFoodDeliveryService(DataStore dataStore) {
+        this.dataStore = dataStore;
     }
 
     @Override
     public Customer authenticate(Credentials credentials) throws AuthenticationException {
-        return null;
+        return dataStore.getCustomers().stream()
+                .filter(c -> c.getUserName().equals(credentials.getUserName()) &&
+                        c.getPassword().equals(credentials.getPassword()))
+                .findFirst()
+                .orElseThrow(() -> new AuthenticationException("Invalid login credentials"));
     }
 
     @Override
     public List<Food> listAllFood() {
-        return null;
+        return dataStore.getFoods();
     }
 
     @Override
     public void updateCart(Customer customer, Food food, int pieces) throws LowBalanceException {
+        Cart cart = customer.getCart();
+        if (pieces < 0){
+            throw new IllegalArgumentException("Pieces cannot be negative");
+        }
+        Optional<OrderItem> orderItem = cart.getOrderItems().stream().filter( oi -> oi.getFood().getName()
+                .equals(food.getName())).findFirst();
+        if (pieces == 0){
+            if ( orderItem.isEmpty() ){
+                throw new IllegalArgumentException("Cannot remove. No food in the cart");
+            }
+            cart.getOrderItems().remove(orderItem.get());
+        }else{
+            BigDecimal itemPrice = food.getPrice().multiply(BigDecimal.valueOf(pieces));
+            BigDecimal currentCartPrice = calclulateCartPrice(cart);
 
+            if (orderItem.isPresent()){
+                currentCartPrice = currentCartPrice.subtract(orderItem.get().getPrice());
+            }
+            BigDecimal newCartPrice = currentCartPrice.add(itemPrice);
+
+            if (customer.getBalance().compareTo(newCartPrice) < 0){
+                throw new LowBalanceException("Unable to add order for " + food + " ,becouse it would exeed avaliable balance");
+            }
+            if (orderItem.isPresent()){
+                OrderItem item = orderItem.get();
+                item.setPieces(pieces);
+                item.setPrice(itemPrice);
+            }else {
+                OrderItem newItem = new OrderItem(food,pieces,itemPrice);
+                cart.getOrderItems().add(newItem);
+            }
+        }
+
+        cart.setPrice(calclulateCartPrice(cart));
     }
 
     @Override
     public Order createOrder(Customer customer) throws IllegalStateException {
-        return null;
+        Cart cart = customer.getCart();
+        if (cart.getOrderItems().isEmpty()){
+            throw new IllegalStateException("Cart is empty!");
+        }
+        Order order = new Order(customer);
+        if (customer.getBalance().compareTo(order.getPrice()) < 0){
+            throw new LowBalanceException("Insufficient balance for order");
+        }
+        Order createdOrder = dataStore.createOrder(order);
+        customer.setBalance(customer.getBalance().subtract(createdOrder.getPrice()));
+        cart.setOrderItems(new ArrayList<>());
+        cart.setPrice(BigDecimal.ZERO);
+        customer.getOrders().add(createdOrder);
+        return createdOrder;
+    }
+
+    private BigDecimal calclulateCartPrice(Cart cart){
+        BigDecimal currentCartPrice = BigDecimal.ZERO;
+        for (OrderItem item : cart.getOrderItems()) {
+            BigDecimal price = item.getPrice();
+            currentCartPrice = currentCartPrice.add(price);
+        }
+        return currentCartPrice;
     }
 }
