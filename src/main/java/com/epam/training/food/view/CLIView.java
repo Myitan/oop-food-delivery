@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Scanner;
-import java.util.stream.Collectors;
 
 import static java.lang.Integer.parseInt;
 
@@ -57,10 +56,10 @@ public class CLIView implements View {
             throw new IllegalArgumentException("Illegal input format");
         }
         String foodName = parts[0].trim();
-        int ammount = parseInt(parts[1].trim());
+        int amount = parseInt(parts[1].trim());
 
         Food selectedFood = foods.stream().filter( f -> f.getName().equalsIgnoreCase(foodName) ).findFirst().orElseThrow();
-        return new FoodSelection(selectedFood,ammount);
+        return new FoodSelection(selectedFood,amount);
     }
 
     @Override

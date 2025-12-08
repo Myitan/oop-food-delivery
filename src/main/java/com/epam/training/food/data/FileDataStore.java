@@ -1,6 +1,5 @@
 package com.epam.training.food.data;
 
-import com.epam.training.food.data.DataStore;
 import com.epam.training.food.domain.Customer;
 import com.epam.training.food.domain.Food;
 import com.epam.training.food.domain.Order;

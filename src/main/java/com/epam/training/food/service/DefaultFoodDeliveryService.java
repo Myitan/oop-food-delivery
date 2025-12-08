@@ -1,7 +1,6 @@
 package com.epam.training.food.service;
 
 import com.epam.training.food.data.DataStore;
-import com.epam.training.food.data.FileDataStore;
 import com.epam.training.food.domain.*;
 
 import java.math.BigDecimal;
@@ -45,7 +44,7 @@ public class DefaultFoodDeliveryService implements FoodDeliveryService {
             cart.getOrderItems().remove(orderItem.get());
         }else{
             BigDecimal itemPrice = food.getPrice().multiply(BigDecimal.valueOf(pieces));
-            BigDecimal currentCartPrice = calclulateCartPrice(cart);
+            BigDecimal currentCartPrice = calculateCartPrice(cart);
 
             if (orderItem.isPresent()){
                 currentCartPrice = currentCartPrice.subtract(orderItem.get().getPrice());
@@ -53,7 +52,7 @@ public class DefaultFoodDeliveryService implements FoodDeliveryService {
             BigDecimal newCartPrice = currentCartPrice.add(itemPrice);
 
             if (customer.getBalance().compareTo(newCartPrice) < 0){
-                throw new LowBalanceException("Unable to add order for " + food + " ,becouse it would exeed avaliable balance");
+                throw new LowBalanceException("Unable to add order for " + food + " ,because it would exceed available balance");
             }
             if (orderItem.isPresent()){
                 OrderItem item = orderItem.get();
@@ -65,7 +64,7 @@ public class DefaultFoodDeliveryService implements FoodDeliveryService {
             }
         }
 
-        cart.setPrice(calclulateCartPrice(cart));
+        cart.setPrice(calculateCartPrice(cart));
     }
 
     @Override
@@ -86,7 +85,7 @@ public class DefaultFoodDeliveryService implements FoodDeliveryService {
         return createdOrder;
     }
 
-    private BigDecimal calclulateCartPrice(Cart cart){
+    private BigDecimal calculateCartPrice(Cart cart){
         BigDecimal currentCartPrice = BigDecimal.ZERO;
         for (OrderItem item : cart.getOrderItems()) {
             BigDecimal price = item.getPrice();

@@ -16,8 +16,8 @@ import java.util.List;
 
 public class App {
     public static void main(String[] args) {
-        String inputfolderPath = "test";
-        FileDataStore fileDataStore = new FileDataStore(inputfolderPath);
+        String inputFolderPath = "test";
+        FileDataStore fileDataStore = new FileDataStore(inputFolderPath);
         fileDataStore.init();
 
         FoodDeliveryService foodDeliveryService = new DefaultFoodDeliveryService(fileDataStore);
@@ -27,14 +27,14 @@ public class App {
             Credentials credentials = view.readCredentials();
             Customer customer = foodDeliveryService.authenticate(credentials);
 
-            List<Food> avaliableFoods = foodDeliveryService.listAllFood();
+            List<Food> availableFoods = foodDeliveryService.listAllFood();
             view.printWelcomeMessage(customer);
-            view.printAllFoods(avaliableFoods);
+            view.printAllFoods(availableFoods);
 
             boolean shopping = true;
             while (shopping) {
                 try {
-                    FoodSelection selection = view.readFoodSelection(avaliableFoods);
+                    FoodSelection selection = view.readFoodSelection(availableFoods);
 
                     if (selection == FoodSelection.NONE || selection.amount() == -1) {
                         shopping = false;
