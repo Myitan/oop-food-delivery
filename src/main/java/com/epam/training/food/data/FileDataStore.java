@@ -13,7 +13,7 @@ public class FileDataStore implements DataStore {
     private final String baseDirPath;
     private List<Customer> customers;
     private List<Food> foods;
-    private List<Order> orders;
+    private final List<Order> orders;
 
     public FileDataStore(String inputFolderPath) {
         this.baseDirPath = inputFolderPath;
@@ -48,6 +48,16 @@ public class FileDataStore implements DataStore {
 
     @Override
     public Order createOrder(Order order) {
+/*
+                           I guess if we do not want to use stream then this loop also works
+        long maxId = -1;
+        for (Order o : orders) {
+            if (o.getOrderId() > maxId) {
+                maxId = o.getOrderId();
+            }
+        }
+        long id = maxId + 1;
+*/
         long id = orders.stream().mapToLong(Order::getOrderId).max().orElse(-1) +1;
         order.setOrderId(id);
         order.setTimestampCreated(LocalDateTime.now());

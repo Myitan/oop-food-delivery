@@ -1,0 +1,3 @@
+Order Id,Customer Id,OrderItem name,OrderItem pieces,OrderItem price,Timestamp (dd/MM/yyyy HH:mm),Total price of order 
+0,1,Paella,3,39,08/12/2025 19:11,47
+0,1,Gazpacho,1,8,08/12/2025 19:11,47

@@ -17,6 +17,17 @@ public class DefaultFoodDeliveryService implements FoodDeliveryService {
 
     @Override
     public Customer authenticate(Credentials credentials) throws AuthenticationException {
+/*
+                            It might be clearer to read for some people
+        for (Customer c : dataStore.getCustomers()) {
+            if (c.getUserName().equals(credentials.getUserName()) &&
+                    c.getPassword().equals(credentials.getPassword())) {
+                return c;
+            }
+        }
+        throw new AuthenticationException("Invalid login credentials");
+*/
+
         return dataStore.getCustomers().stream()
                 .filter(c -> c.getUserName().equals(credentials.getUserName()) &&
                         c.getPassword().equals(credentials.getPassword()))
@@ -86,6 +97,12 @@ public class DefaultFoodDeliveryService implements FoodDeliveryService {
     }
 
     private BigDecimal calculateCartPrice(Cart cart){
+
+/*
+       return cart.getOrderItems().stream().map(OrderItem::getPrice)
+               .reduce(BigDecimal.ZERO, BigDecimal::add);
+*/
+
         BigDecimal currentCartPrice = BigDecimal.ZERO;
         for (OrderItem item : cart.getOrderItems()) {
             BigDecimal price = item.getPrice();
